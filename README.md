@@ -19,7 +19,7 @@ packages/dsh-hmos-sidebar/            npm 包：DSH 插件、41 个 dcli__* 工�
 
 ### 方式一：从 npm 安装（推荐）
 
-当前公开版本：[`dsh-hmos-sidebar@0.3.13`](https://www.npmjs.com/package/dsh-hmos-sidebar)
+当前公开版本：[`dsh-hmos-sidebar@0.5.2`](https://www.npmjs.com/package/dsh-hmos-sidebar)
 
 将插件安装到需要使用的 DSH Profile。以下示例使用 `web`：
 
@@ -48,7 +48,7 @@ dsh plugin --profile web add .\packages\dsh-hmos-sidebar
 
 ### 3. 安装预设
 
-npm 包同时携带两个预设（详见 [npm 包内容](https://www.npmjs.com/package/dsh-hmos-sidebar)）。安装插件后，显式运行预设安装器：
+npm 包携带 `native-harmonyos` 预设（详见 [npm 包内容](https://www.npmjs.com/package/dsh-hmos-sidebar)）。安装插件后，显式运行预设安装器：
 
 ```powershell
 npx --yes dsh-hmos-sidebar install-presets

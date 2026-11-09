@@ -238,6 +238,15 @@
     - id: tool-subagent-control
       name: '@deepseek-ai/dsh-tool-subagent-control'
 
+    # KEEP this row: the directory payload only mounts on ≤ 0.1.6 hosts, whose
+    # `dsh-tool-subagent-control` exports `./list-agents` and whose main entry
+    # registers send_message / interrupt_agent only. DSH 0.2.2-alpha.2 removed
+    # the subpath and registers `list_agents` from the main entry, so the
+    # declarative twin cannot carry this row (a `never started` row rejects the
+    # whole preset there). This host-forced row is one additional ROW difference
+    # between the two payloads, on top of the rc.1 rename, the skills resolution
+    # and the product-row config vocabulary;
+    # `test/preset-entry-contract.test.mjs` pins both sides.
     - id: tool-subagent-list-agents
       name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'
 

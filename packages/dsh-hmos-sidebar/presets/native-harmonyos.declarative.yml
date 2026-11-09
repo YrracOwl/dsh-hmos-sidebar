@@ -249,11 +249,19 @@
         isolate:
           workflowEngine: true
         config:
+          # ONE row provides all three control tools from DSH 0.2.2-alpha.2 on:
+          # that release registers `list_agents` from the main entry and removed
+          # the `./list-agents` subpath this payload used to mount. An enabled
+          # row whose module cannot be imported yields NO fiber, and
+          # AgentPresetRegistry#mountPreset rejects the WHOLE preset for a single
+          # `never started` row — that is the 0.5.1 failure this replaces. The
+          # directory twin keeps the subpath row because it only mounts on
+          # ≤ 0.1.6 hosts, where the subpath exists and the main entry registers
+          # send_message / interrupt_agent only. On 0.2.1-rc.x the declaration
+          # therefore has no `list_agents`: no single static row set can serve
+          # both eras of this corridor, and the host that mounts must win.
           - id: tool-subagent-control
             name: '@deepseek-ai/dsh-tool-subagent-control'
-
-          - id: tool-subagent-list-agents
-            name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'
 
           - id: tool-subagent
             name: '@deepseek-ai/dsh-tool-subagent'
