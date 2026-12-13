@@ -1,5 +1,7 @@
 # dsh-hmos-sidebar
 
+**0.5.3 · Windows** — Supports DSH 0.3.0-rc.1 with the `native-harmonyos` preset. 适配 DSH 0.3.0-rc.1，保留鸿蒙原生预设及其 41 个 dcli 工具。
+
 ## English
 
 **Native presentation** — The bundled preset selects the `native` tool presentation instead of `ptc` (2026-09-30). It is a day-to-day HarmonyOS coding vertical whose loop is read → edit → test → verify, and under `native` the `workflow-ptc` / `tool-workflow` rows it carries are directly callable instead of reachable only as a nested SDK call inside `run_code` (whose inner dispatches are not durably recorded). `tool-ralph` stays at the shipped default of `disabled`. The always-on persona was corrected with the switch: it no longer describes PTC execution, names the real goal tools (`create_goal` / `update_goal`) rather than a `goal` tool that does not exist, and states the delivery gate (edit → `dcli__lsp_check` clean → build → device screenshot) instead of a list of process rules — a persona that names an unmounted tool both burns attention and invites `UNKNOWN_TOOL` calls. `test/package-contract.test.mjs` enforces that hygiene for the persona and for every skill document, and `test/tools.test.mjs` for the tool descriptions (cross-references must carry the full `dcli__` prefix — a bare `auth_status` reads like a callable tool and yields `UNKNOWN_TOOL`).

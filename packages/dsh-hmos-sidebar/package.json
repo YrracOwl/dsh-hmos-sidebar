@@ -1,6 +1,6 @@
 {
   "name": "dsh-hmos-sidebar",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "EN: Windows-only HarmonyOS workbench for DeepSeek Harness with 41 dcli tools and one native agent preset. ZH: 面向 DeepSeek Harness 的 Windows 原生鸿蒙开发工作台，包含 41 个 dcli 工具与一个原生鸿蒙预设。",
   "type": "module",
   "main": "lib/index.js",
@@ -29,7 +29,7 @@
   ],
   "engines": {
     "node": ">=18",
-    "dsh": ">=0.1.0-rc.7 <0.3.0-0"
+    "dsh": ">=0.1.0-rc.7 <0.4.0-0"
   },
   "keywords": [
     "dsh-plugin",
@@ -65,7 +65,7 @@
     "@deepseek-ai/dsh-tools": "0.2.1-rc.2"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "^0.1.0-rc.7 || ^0.1.1-0 || ^0.1.2-rc.1 || ^0.2.0-rc.1 || ^0.2.1-0",
+    "@deepseek-ai/dsh-tools": "^0.1.0-rc.7 || ^0.1.1-0 || ^0.1.2-rc.1 || ^0.2.0-rc.1 || ^0.2.1-0 || ^0.2.2-rc.3 || ^0.3.0-rc.1",
     "@modelcontextprotocol/sdk": "^1.12.0"
   },
   "peerDependenciesMeta": {

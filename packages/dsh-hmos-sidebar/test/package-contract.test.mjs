@@ -131,23 +131,51 @@ const peerRange = pkg.peerDependencies['@deepseek-ai/dsh-tools']
 test('optional peer @deepseek-ai/dsh-tools uses the clear prerelease-safe OR range', () => {
   // Each prerelease line is explicitly opted into so npm can validate the
   // migrated compatibility floor without silently excluding RC versions, and
-  // so every DSH line the plugin supports has its own branch. `dsh-app-boot`
-  // rejects a bundle when `semver.satisfies(runtimeVersion, thisRange, {
-  // includePrerelease: true })` is false for a `@deepseek-ai/dsh-*` peer name,
-  // which is why the released 0.1.x branches alone excluded the 0.2 host.
+  // so every DSH line the plugin supports has its own branch. On hosts before
+  // 0.3, `dsh-app-boot` rejects a bundle when `semver.satisfies(runtimeVersion,
+  // thisRange, { includePrerelease: true })` is false for a `@deepseek-ai/dsh-*`
+  // peer name, which is why the released 0.1.x branches alone excluded the 0.2
+  // host. 0.3.0-rc.1 changed that rule: when the manifest owns `engines.dsh`,
+  // `evaluatePluginCompatibility` evaluates it ALONE and ignores
+  // peerDependencies, so the engine range below is the real gate on that host
+  // and this peer range only has to keep npm/pnpm install-time peer resolution
+  // agreeing with it.
   //
-  // The 0.2 branch is enumerated per prerelease line, because semver's
+  // The 0.2/0.3 branches are enumerated per prerelease line, because semver's
   // prerelease opt-in is per-TUPLE: `^0.2.0-rc.1` desugars to
   // `>=0.2.0-rc.1 <0.3.0-0` and numerically contains 0.2.1-rc.2, yet plain
   // npm/pnpm resolution rejects it (no comparator anchors the 0.2.1 tuple), and
   // `^0.2.0-0` does not help — its anchor tuple is 0.2.0, not 0.2.1. The gate
   // uses `includePrerelease: true` and so accepted the old range all along
   // while installs reported a peer conflict; pinning 0.2.1's own line makes the
-  // two readings agree.
+  // two readings agree. `^0.2.2-rc.3` and `^0.3.0-rc.1` do the same for the
+  // 0.2.2 and 0.3.0 prerelease lines.
   assert.equal(
     peerRange,
-    '^0.1.0-rc.7 || ^0.1.1-0 || ^0.1.2-rc.1 || ^0.2.0-rc.1 || ^0.2.1-0',
+    '^0.1.0-rc.7 || ^0.1.1-0 || ^0.1.2-rc.1 || ^0.2.0-rc.1 || ^0.2.1-0 || ^0.2.2-rc.3 || ^0.3.0-rc.1',
   )
+
+  // `engines.dsh` is what the current 0.3.0-rc.1 host actually enforces, so it
+  // is pinned here as a regression: the old `<0.3.0-0` bound made app-boot SKIP
+  // this bundle without an error (it only lands in `skippedBundles`). Keep the
+  // old floor while opening the range through the 0.3 line; the host evaluates
+  // it with `includePrerelease: true`, which is why `<0.4.0-0` admits
+  // 0.3.0-rc.1 without claiming 0.4 support.
+  assert.equal(pkg.engines.dsh, '>=0.1.0-rc.7 <0.4.0-0')
+  for (const v of ['0.1.0-rc.7', '0.2.1-rc.2', '0.2.2-rc.5', '0.3.0-rc.1']) {
+    assert.equal(
+      satisfiesRange(v, pkg.engines.dsh, { includePrerelease: true }),
+      true,
+      v + ' must satisfy engines.dsh under the host gate',
+    )
+  }
+  for (const v of ['0.1.0-rc.6', '0.4.0-rc.1', '0.4.0']) {
+    assert.equal(
+      satisfiesRange(v, pkg.engines.dsh, { includePrerelease: true }),
+      false,
+      v + ' must not satisfy engines.dsh',
+    )
+  }
 })
 
 test('peer range covers the existing minimum 0.1.0-rc.7 and current DSH 0.1.1-rc.2', () => {
@@ -170,6 +198,7 @@ test('peer range admits the whole 0.2 line under BOTH semver readings', () => {
   for (const v of [
     '0.2.0-rc.1', '0.2.0-rc.2', '0.2.0-rc.10',
     '0.2.1-alpha.1', '0.2.1-alpha.5', '0.2.1-rc.1', '0.2.1-rc.2',
+    '0.2.2-rc.3', '0.2.2-rc.5',
     '0.2.0', '0.2.1', '0.2.5',
   ]) {
     assert.equal(satisfiesRange(v, peerRange), true, v + ' must satisfy under plain semver')
@@ -181,8 +210,26 @@ test('peer range admits the whole 0.2 line under BOTH semver readings', () => {
   }
 })
 
+test('peer range admits the 0.3 line, including the current DSH 0.3.0-rc.1', () => {
+  // 0.3.0-rc.1 is the runtime this package was widened for. Plain resolution
+  // must see the 0.3.0 tuple through the `^0.3.0-rc.1` anchor, and the host
+  // gate's includePrerelease reading must agree, so an install and a boot can
+  // never disagree about the same host version.
+  for (const v of [
+    '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.10',
+    '0.3.0', '0.3.1', '0.3.5',
+  ]) {
+    assert.equal(satisfiesRange(v, peerRange), true, v + ' must satisfy under plain semver')
+    assert.equal(
+      satisfiesRange(v, peerRange, { includePrerelease: true }),
+      true,
+      v + ' must satisfy under the host gate (includePrerelease)',
+    )
+  }
+})
+
 test('peer range rejects versions below the floor and the next major', () => {
-  for (const v of ['0.1.0-rc.6', '0.3.0-rc.1', '0.3.0']) {
+  for (const v of ['0.1.0-rc.6', '0.4.0-rc.1', '0.4.0']) {
     assert.equal(satisfiesRange(v, peerRange), false, v + ' must not satisfy')
   }
 })
